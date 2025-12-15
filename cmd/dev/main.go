@@ -1,10 +1,10 @@
 package main
 
 import (
-	"fx-example/internal/app"
-	"fx-example/internal/app/api"
-	"fx-example/internal/app/api/server"
-	"fx-example/internal/pkg/tracer"
+	"base-go/internal/app"
+	"base-go/internal/app/api"
+	"base-go/internal/app/api/server"
+	"base-go/internal/pkg/tracer"
 
 	"go.uber.org/fx"
 )

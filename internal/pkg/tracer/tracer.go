@@ -1,9 +1,9 @@
 package tracer
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
 	"context"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
 	"os"
 
 	"go.opentelemetry.io/otel"

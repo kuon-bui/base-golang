@@ -1,11 +1,11 @@
 package asynq
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
+	queueconstant "base-go/internal/queue/queue_constant"
 	"context"
 	"fmt"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
-	queueconstant "fx-example/internal/queue/queue_constant"
 	"strings"
 
 	"github.com/hibiken/asynq"

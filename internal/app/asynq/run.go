@@ -1,11 +1,11 @@
 package asynq
 
 import (
+	"base-go/internal/pkg/common"
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
+	"base-go/internal/pkg/tracer"
 	"context"
-	"fx-example/internal/pkg/common"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
-	"fx-example/internal/pkg/tracer"
 
 	"github.com/hibiken/asynq"
 	"go.uber.org/fx"

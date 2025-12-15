@@ -1,9 +1,9 @@
 package main
 
 import (
-	asynqserver "fx-example/internal/app/asynq"
-	"fx-example/internal/pkg/tracer"
-	"fx-example/internal/queue"
+	asynqserver "base-go/internal/app/asynq"
+	"base-go/internal/pkg/tracer"
+	"base-go/internal/queue"
 
 	"go.uber.org/fx"
 )

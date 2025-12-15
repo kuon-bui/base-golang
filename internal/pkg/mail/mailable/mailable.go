@@ -1,11 +1,11 @@
 package mailable
 
 import (
+	"base-go/internal/pkg/utils"
+	queueconstant "base-go/internal/queue/queue_constant"
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"fx-example/internal/pkg/utils"
-	queueconstant "fx-example/internal/queue/queue_constant"
 	"io"
 
 	"github.com/hibiken/asynq"

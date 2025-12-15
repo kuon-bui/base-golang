@@ -1,7 +1,7 @@
 package server
 
 import (
-	"fx-example/internal/pkg/config"
+	"base-go/internal/pkg/config"
 	"strings"
 
 	"github.com/gin-contrib/cors"

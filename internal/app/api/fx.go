@@ -1,7 +1,7 @@
 package api
 
 import (
-	"fx-example/internal/app/api/server"
+	"base-go/internal/app/api/server"
 
 	"go.uber.org/fx"
 )

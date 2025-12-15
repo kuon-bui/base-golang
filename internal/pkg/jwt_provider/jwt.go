@@ -1,11 +1,11 @@
 package jwtprovider
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"

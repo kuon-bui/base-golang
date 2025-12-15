@@ -1,9 +1,9 @@
 package mail
 
 import (
+	"base-go/internal/pkg/mail/mailable"
 	"context"
 	"encoding/json"
-	"fx-example/internal/pkg/mail/mailable"
 
 	"github.com/hibiken/asynq"
 	"github.com/wneessen/go-mail"

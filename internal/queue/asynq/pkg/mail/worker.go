@@ -1,9 +1,9 @@
 package mail
 
 import (
-	"fx-example/internal/pkg/logger"
-	"fx-example/internal/pkg/mail"
-	queueconstant "fx-example/internal/queue/queue_constant"
+	"base-go/internal/pkg/logger"
+	"base-go/internal/pkg/mail"
+	queueconstant "base-go/internal/queue/queue_constant"
 
 	"github.com/hibiken/asynq"
 	"go.uber.org/fx"

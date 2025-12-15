@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"fx-example/internal/pkg/logger"
+	"base-go/internal/pkg/logger"
 	"html/template"
 	"path/filepath"
 	"strings"

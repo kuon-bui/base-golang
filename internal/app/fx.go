@@ -1,13 +1,13 @@
 package app
 
 import (
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/gorm"
-	jwtprovider "fx-example/internal/pkg/jwt_provider"
-	"fx-example/internal/pkg/logger"
-	"fx-example/internal/pkg/redis"
-	"fx-example/internal/pkg/repo"
-	"fx-example/internal/pkg/tracer"
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/gorm"
+	jwtprovider "base-go/internal/pkg/jwt_provider"
+	"base-go/internal/pkg/logger"
+	"base-go/internal/pkg/redis"
+	"base-go/internal/pkg/repo"
+	"base-go/internal/pkg/tracer"
 
 	"go.uber.org/fx"
 )

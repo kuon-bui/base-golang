@@ -1,10 +1,10 @@
 package server
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
 	"errors"
 	"fmt"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

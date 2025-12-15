@@ -1,7 +1,7 @@
 package config
 
 import (
-	"fx-example/internal/pkg/logger"
+	"base-go/internal/pkg/logger"
 
 	"github.com/spf13/viper"
 )

@@ -1,9 +1,9 @@
 package gorm
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
 	"fmt"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"

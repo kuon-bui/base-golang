@@ -1,9 +1,9 @@
 package hash
 
 import (
+	"base-go/internal/pkg/constant"
+	"base-go/internal/pkg/logger"
 	"fmt"
-	"fx-example/internal/pkg/constant"
-	"fx-example/internal/pkg/logger"
 
 	"golang.org/x/crypto/bcrypt"
 )

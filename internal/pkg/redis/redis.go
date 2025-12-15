@@ -1,7 +1,7 @@
 package redis
 
 import (
-	"fx-example/internal/pkg/logger"
+	"base-go/internal/pkg/logger"
 
 	"github.com/redis/go-redis/v9"
 )

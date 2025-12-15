@@ -1,6 +1,6 @@
 production: false
 service:
-  name: go-fx-example
+  name: base-go
   port: 8080
   allow_origins: "*"
 db:

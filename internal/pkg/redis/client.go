@@ -1,10 +1,10 @@
 package redis
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
 	"context"
 	"fmt"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/go-redis/v9"

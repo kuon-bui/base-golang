@@ -1,11 +1,11 @@
 package server
 
 import (
+	"base-go/internal/app/api/common"
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
+	"base-go/internal/pkg/tracer"
 	"context"
-	"fx-example/internal/app/api/common"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
-	"fx-example/internal/pkg/tracer"
 	"net/http"
 
 	"go.uber.org/fx"

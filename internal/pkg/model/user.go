@@ -1,7 +1,7 @@
 package model
 
 import (
-	"fx-example/internal/pkg/common"
+	"base-go/internal/pkg/common"
 
 	"github.com/google/uuid"
 )

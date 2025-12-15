@@ -1,7 +1,7 @@
 package tracer
 
 import (
-	"fx-example/internal/pkg/config"
+	"base-go/internal/pkg/config"
 
 	"go.uber.org/fx"
 )

@@ -1,13 +1,13 @@
 package mail
 
 import (
+	"base-go/internal/pkg/config"
+	"base-go/internal/pkg/logger"
+	"base-go/internal/pkg/mail/mailable"
+	"base-go/internal/pkg/utils"
+	queueconstant "base-go/internal/queue/queue_constant"
 	"context"
 	"encoding/json"
-	"fx-example/internal/pkg/config"
-	"fx-example/internal/pkg/logger"
-	"fx-example/internal/pkg/mail/mailable"
-	"fx-example/internal/pkg/utils"
-	queueconstant "fx-example/internal/queue/queue_constant"
 
 	"github.com/hibiken/asynq"
 	"github.com/samber/lo"

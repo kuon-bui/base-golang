@@ -1,9 +1,9 @@
 package utils
 
 import (
+	"base-go/internal/pkg/common"
+	"base-go/internal/pkg/model"
 	"fmt"
-	"fx-example/internal/pkg/common"
-	"fx-example/internal/pkg/model"
 
 	"github.com/gin-gonic/gin"
 )
