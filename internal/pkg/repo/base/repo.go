@@ -26,13 +26,11 @@ func (r *BaseRepository[T]) ApplyPreloadMoreKeys(db *gorm.DB, moreKeys map[strin
 			if option.Unscoped {
 				tx = tx.Unscoped()
 			}
-			if option.Order != "" {
-				tx = tx.Order(option.Order)
+			if option.Order != nil {
+				tx = tx.Order(*option.Order)
 			}
-			if len(option.Where) > 0 {
-				for _, cond := range option.Where {
-					tx = tx.Where(cond)
-				}
+			if option.Where != nil {
+				tx = tx.Where(*option.Where)
 			}
 			if len(option.Select) > 0 {
 				tx = tx.Select(option.Select)

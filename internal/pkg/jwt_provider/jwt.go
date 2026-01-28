@@ -3,7 +3,8 @@ package jwtprovider
 import (
 	"base-go/internal/pkg/config"
 	"base-go/internal/pkg/logger"
-	"encoding/json"
+	"base-go/internal/pkg/redis"
+	"context"
 	"errors"
 	"fmt"
 	"time"
@@ -20,8 +21,11 @@ type UserPayload struct {
 }
 
 type JwtProvider struct {
-	config *config.Config
-	logger *logger.Logger
+	config           *config.Config
+	logger           *logger.Logger
+	rds              *redis.Redis
+	jwtSecret        []byte
+	jwtRefreshSecret []byte
 }
 
 type CustomClaims struct {
@@ -29,58 +33,83 @@ type CustomClaims struct {
 	UserPayload
 }
 
-var jwtSecretSignedData []byte
-
 func NewJwtProvider(config *config.Config, logger *logger.Logger) *JwtProvider {
-	jwtSecretSignedData = []byte(config.Jwt.Secret)
 	return &JwtProvider{
-		config: config,
-		logger: logger,
+		config:           config,
+		logger:           logger,
+		rds:              redis.GetRedis(),
+		jwtSecret:        []byte(config.Jwt.Secret),
+		jwtRefreshSecret: []byte(config.Jwt.RefreshSecret),
 	}
 }
 
-func (p *JwtProvider) generate(userPayload UserPayload, key string, expire uint32) (string, error) {
+func (p *JwtProvider) generate(userPayload UserPayload) (string, string, error) {
 	now := time.Now()
-	claims := CustomClaims{
-		RegisteredClaims: jwt.RegisteredClaims{
-			ID:        uuid.New().String(),
-			ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(expire) * time.Second)),
-			IssuedAt:  jwt.NewNumericDate(now),
-			NotBefore: jwt.NewNumericDate(now.Add(-time.Minute)),
-		},
-		UserPayload: userPayload,
+	id := uuid.New().String()
+	registeredClaims := jwt.RegisteredClaims{
+		ID:        id,
+		ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(p.config.Jwt.ExpiresAt) * time.Second)),
+		IssuedAt:  jwt.NewNumericDate(now),
+		NotBefore: jwt.NewNumericDate(now.Add(-time.Minute)),
 	}
-
+	claims := CustomClaims{
+		RegisteredClaims: registeredClaims,
+		UserPayload:      userPayload,
+	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
-	tokenString, err := token.SignedString([]byte(key))
+	tokenString, err := token.SignedString(p.jwtSecret)
+	if err != nil {
+		return "", "", err
+	}
 
-	return tokenString, err
+	claims.RegisteredClaims.ExpiresAt = jwt.NewNumericDate(
+		now.Add(time.Duration(p.config.Jwt.RefreshExpire) * time.Second),
+	)
+	claims.UserPayload.IsRefresh = true
+	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	refreshTokenString, err := refreshToken.SignedString(p.jwtRefreshSecret)
+	if err != nil {
+		return "", "", err
+	}
+
+	return tokenString, refreshTokenString, err
 }
 
-func (p *JwtProvider) GenerateToken(userPayload UserPayload) (string, error) {
-	return p.generate(userPayload, p.config.Jwt.Secret, p.config.Jwt.ExpiresAt)
+// GenerateToken generates a JWT token and a refresh token for the given user payload.
+// The tokens are signed using the secret and expiration time defined in the configuration.
+// Returns the generated token, refresh token, and any error encountered.
+func (p *JwtProvider) GenerateToken(userPayload UserPayload) (string, string, error) {
+	return p.generate(userPayload)
 }
 
-func (p *JwtProvider) GenerateRefreshToken(userPayload UserPayload) (string, error) {
-	userPayload.IsRefresh = true
-
-	return p.generate(userPayload, p.config.Jwt.RefreshSecret, p.config.Jwt.RefreshExpire)
-}
-
-func (p *JwtProvider) validate(tokenString string, key string, isRefresh bool) (*UserPayload, error) {
+func (p *JwtProvider) validate(ctx context.Context, tokenString string, isRefresh bool) (*UserPayload, error) {
 	tokenInvalid := errors.New("claims not valid")
-	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &CustomClaims{}, func(token *jwt.Token) (any, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
-		return []byte(key), nil
+
+		if isRefresh {
+			return p.jwtRefreshSecret, nil
+		}
+
+		return p.jwtSecret, nil
 	})
 	if err != nil {
 		return nil, err
 	}
 
 	if claims, ok := token.Claims.(*CustomClaims); ok {
+		valid, err := p.checkValidTokenId(ctx, claims.ID)
+		if err != nil {
+			return nil, err
+		}
+
+		if !valid {
+			return nil, tokenInvalid
+		}
+
 		if !isRefresh && claims.UserPayload.IsRefresh {
 			return nil, tokenInvalid
 		}
@@ -95,54 +124,23 @@ func (p *JwtProvider) validate(tokenString string, key string, isRefresh bool) (
 	}
 }
 
-func (p *JwtProvider) ValidateToken(tokenString string) (*UserPayload, error) {
-	return p.validate(tokenString, p.config.Jwt.Secret, false)
+func (p *JwtProvider) ValidateToken(ctx context.Context, tokenString string) (*UserPayload, error) {
+	return p.validate(ctx, tokenString, false)
 }
 
-func (p *JwtProvider) ValidateRefreshToken(tokenString string) (*UserPayload, error) {
-	return p.validate(tokenString, p.config.Jwt.RefreshSecret, true)
+func (p *JwtProvider) ValidateRefreshToken(ctx context.Context, tokenString string) (*UserPayload, error) {
+	return p.validate(ctx, tokenString, true)
 }
 
-func CreateSignedData[T any](data T, expiration time.Duration) (string, error) {
-	claims := jwt.MapClaims{
-		"data": data,
-		"exp":  time.Now().Add(expiration).Unix(),
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(jwtSecretSignedData)
-}
-
-func ParseSignedData[T any](tokenString string) (T, error) {
-	var data T
-
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, jwt.ErrSignatureInvalid
-		}
-		return jwtSecretSignedData, nil
-	})
-
+func (p *JwtProvider) checkValidTokenId(ctx context.Context, tokenID string) (bool, error) {
+	isBlocked, err := p.rds.Client().Get(ctx, tokenID).Bool()
 	if err != nil {
-		return data, err
-	}
-
-	// Lấy dữ liệu từ claims
-	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-		if val, exists := claims["data"]; exists {
-			// Convert val (map[string]interface{}) thành JSON
-			jsonData, err := json.Marshal(val)
-			if err != nil {
-				return data, err
-			}
-
-			// Parse JSON thành kiểu dữ liệu T
-			err = json.Unmarshal(jsonData, &data)
-			if err != nil {
-				return data, err
-			}
+		if errors.Is(err, redis.Nil) {
+			return true, nil
 		}
+
+		return false, err
 	}
 
-	return data, nil
+	return !isBlocked, nil
 }

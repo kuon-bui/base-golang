@@ -73,7 +73,21 @@ services:
       - 1025:1025
       - 8025:8025
 
+  pgadmin:
+    image: dpage/pgadmin4:latest # Use the official pgAdmin image
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: mypassword
+    ports:
+      - "8081:80" # Map the container's port 80 to the host's port 8081
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin # Persist pgAdmin configuration
+    depends_on:
+      - postgresql # Ensure postgres starts first
+
 volumes:
   postgres_data:
   redis-data:
   mailpit-data:
+  pgadmin_data:

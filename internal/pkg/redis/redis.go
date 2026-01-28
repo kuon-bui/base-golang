@@ -13,6 +13,8 @@ type Redis struct {
 
 var globalRedis *Redis
 
+const Nil = redis.Nil
+
 func NewRedis(client *redis.Client, logger *logger.Logger) *Redis {
 	globalRedis = &Redis{client, logger}
 	return globalRedis
@@ -24,4 +26,8 @@ func GetRedis() *Redis {
 	}
 
 	return globalRedis
+}
+
+func (r *Redis) Client() *redis.Client {
+	return r.client
 }

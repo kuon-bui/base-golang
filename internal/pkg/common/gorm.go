@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type SqlModel struct {
@@ -17,8 +18,8 @@ type SqlModel struct {
 
 type MoreKeyOption struct {
 	Unscoped bool                    // Bỏ qua soft delete
-	Order    string                  // Sắp xếp trong Preload
-	Where    []any                   // Điều kiện lọc trong Preload
+	Order    *clause.OrderBy         // Sắp xếp trong Preload
+	Where    *clause.Where           // Điều kiện lọc trong Preload
 	Select   []string                // Các cột cần lấy
 	Limit    *int                    // Giới hạn số lượng preload
 	Custom   func(*gorm.DB) *gorm.DB // Hàm preload tùy chỉnh

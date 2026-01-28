@@ -40,7 +40,7 @@ type RedisConfig struct {
 	Cluster  string `mapstructure:"cluster"`
 }
 
-type stmpConfig struct {
+type smtpConfig struct {
 	Host     string `mapstructure:"host"`
 	Port     int    `mapstructure:"port"`
 	Username string `mapstructure:"username"`
@@ -60,7 +60,7 @@ type Config struct {
 	Otlp       OtlpConfig       `mapstructure:"otlp"`
 	Service    ServiceConfig    `mapstructure:"service"`
 	Redis      RedisConfig      `mapstructure:"redis"`
-	SMTP       stmpConfig       `mapstructure:"smtp"`
+	SMTP       smtpConfig       `mapstructure:"smtp"`
 	Asynq      asynqConfig      `mapstructure:"asynq"`
 }
 
