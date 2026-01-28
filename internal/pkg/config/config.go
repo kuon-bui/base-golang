@@ -67,7 +67,8 @@ type Config struct {
 func LoadConfig() *Config {
 	v := viper.New()
 	v.AddConfigPath(".")
-	v.SetConfigFile(".env")
+	v.SetConfigFile("config.yml")
+	v.SetConfigType("yml")
 	v.AutomaticEnv()
 
 	if err := v.ReadInConfig(); err != nil {
