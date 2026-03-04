@@ -12,6 +12,7 @@ import (
 type Response struct {
 	Message string `json:"message"`
 	Data    any    `json:"data,omitempty"`
+	Err     string `json:"error,omitempty"`
 }
 
 type PaginationResponse struct {
@@ -45,7 +46,7 @@ func ResponsePaginationData(elements any, total int64) map[string]any {
 	}
 }
 
-func ResponseResult(c *gin.Context, result Result) {
+func (result Result) ResponseResult(c *gin.Context) {
 	// Lấy tracer
 	tracer := otel.Tracer("response-result")
 
@@ -67,6 +68,13 @@ func ResponseResult(c *gin.Context, result Result) {
 	c.JSON(result.HttpStatus, Response{
 		Message: result.Message,
 		Data:    result.Data,
+		Err: func() string {
+			if result.Error != nil {
+				return result.Error.Error()
+			} else {
+				return ""
+			}
+		}(),
 	})
 }
 
@@ -77,7 +85,7 @@ func ResponseBadRequest(c *gin.Context, message ...string) {
 }
 
 func ResponseNotFound(c *gin.Context, entity string) {
-	ResponseResult(c, ResultNotFound(entity))
+	ResultNotFound(entity).ResponseResult(c)
 }
 
 func ResultNotFound(entity string) Result {
@@ -87,5 +95,69 @@ func ResultNotFound(entity string) Result {
 		entity+" not found",
 		nil,
 		nil,
+	)
+}
+
+func ResponseUnauthorized(c *gin.Context) {
+	ResultUnauthorized().ResponseResult(c)
+}
+
+func ResultUnauthorized() Result {
+	return NewResult(
+		false,
+		http.StatusUnauthorized,
+		"unauthorized",
+		nil,
+		nil,
+	)
+}
+
+func ResultError(message string) Result {
+	return NewResult(
+		false,
+		http.StatusBadRequest,
+		message,
+		nil,
+		nil,
+	)
+}
+
+func ResultErrDb(err error) Result {
+	return NewResult(
+		false,
+		http.StatusInternalServerError,
+		"database error",
+		nil,
+		err,
+	)
+}
+
+func ResultErrInternal(err error) Result {
+	return NewResult(
+		false,
+		http.StatusInternalServerError,
+		"internal server error",
+		nil,
+		err,
+	)
+}
+
+func ResultSuccess(message string, data any) Result {
+	return NewResult(
+		true,
+		http.StatusOK,
+		message,
+		data,
+		nil,
+	)
+}
+
+func ResultInvalidRequestErr(err error) Result {
+	return NewResult(
+		false,
+		http.StatusBadRequest,
+		"invalid request",
+		nil,
+		err,
 	)
 }

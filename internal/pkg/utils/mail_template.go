@@ -2,6 +2,7 @@ package utils
 
 import (
 	"base-go/internal/pkg/logger"
+	"fmt"
 	"html/template"
 	"path/filepath"
 	"strings"
@@ -20,6 +21,7 @@ func LoadMailTemplate(logger *logger.Logger) {
 	// lấy thư mục gốc làm việc hiện tại
 	rootDir := GetRootDir()
 	dir := filepath.Join(rootDir, "resources", "mails", "*.html")
+	fmt.Printf("Loading mail templates from directory: %s\n", dir)
 	mailTemplate = make(map[string]*template.Template)
 	files, _ := filepath.Glob(dir)
 	for _, file := range files {
@@ -29,6 +31,7 @@ func LoadMailTemplate(logger *logger.Logger) {
 			logger.Error("Failed to load template", "file", name, "error", err)
 			panic(err)
 		}
+
 		mailTemplate[name] = template
 	}
 }

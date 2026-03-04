@@ -27,6 +27,7 @@ type OtlpConfig struct {
 
 type ServiceConfig struct {
 	Name         string `mapstructure:"name"`
+	Domain       string `mapstructure:"domain"`
 	Port         int    `mapstructure:"port"`
 	AllowOrigins string `mapstructure:"allow_origins"`
 	DebugMode    bool   `mapstructure:"debug_mode"`
@@ -53,15 +54,27 @@ type asynqConfig struct {
 	Concurrency int `mapstructure:"concurrency"`
 }
 
+type CookieNameConfig struct {
+	AccessToken  string `mapstructure:"access_token"`
+	RefreshToken string `mapstructure:"refresh_token"`
+}
+
+type ResetPasswordConfig struct {
+	TokenExpiryMinutes int    `mapstructure:"token_expiry_minutes"`
+	ResetPasswordURL   string `mapstructure:"reset_password_url"`
+}
+
 type Config struct {
-	Production bool             `mapstructure:"production"`
-	PostgreSQL postgresqlConfig `mapstructure:"db"`
-	Jwt        jwtConfig        `mapstructure:"jwt"`
-	Otlp       OtlpConfig       `mapstructure:"otlp"`
-	Service    ServiceConfig    `mapstructure:"service"`
-	Redis      RedisConfig      `mapstructure:"redis"`
-	SMTP       smtpConfig       `mapstructure:"smtp"`
-	Asynq      asynqConfig      `mapstructure:"asynq"`
+	Production    bool                `mapstructure:"production"`
+	PostgreSQL    postgresqlConfig    `mapstructure:"db"`
+	Jwt           jwtConfig           `mapstructure:"jwt"`
+	Otlp          OtlpConfig          `mapstructure:"otlp"`
+	Service       ServiceConfig       `mapstructure:"service"`
+	Redis         RedisConfig         `mapstructure:"redis"`
+	SMTP          smtpConfig          `mapstructure:"smtp"`
+	Asynq         asynqConfig         `mapstructure:"asynq"`
+	CookieName    CookieNameConfig    `mapstructure:"cookie_name"`
+	ResetPassword ResetPasswordConfig `mapstructure:"reset_password"`
 }
 
 func LoadConfig() *Config {

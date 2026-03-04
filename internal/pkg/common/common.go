@@ -5,8 +5,9 @@ type Requester interface {
 	GetEmail() string
 }
 
-type CurrentUserKey string
+type GinCtxKey string
 
 const (
-	CurrentUser CurrentUserKey = "current_user"
+	CurrentUser GinCtxKey = "current_user"
+	TokenId     GinCtxKey = "token_id"
 )

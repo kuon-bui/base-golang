@@ -1,7 +1,9 @@
 {
   "cSpell.words": [
     "asynq",
+    "asynqclient",
     "asynqserver",
+    "authmiddleware",
     "dbname",
     "gonic",
     "gorm",
@@ -22,6 +24,10 @@
     "samber",
     "sslmode",
     "UPTRACE",
+    "userrepo",
+    "userrequest",
+    "userroute",
+    "userserivce",
     "wneessen"
   ]
 }

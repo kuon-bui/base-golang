@@ -16,3 +16,20 @@ func GetCurrentUserFromGinContext(c *gin.Context) (*model.User, error) {
 
 	return user, nil
 }
+
+func SetCurrentUserToGinContext(c *gin.Context, user *model.User) {
+	c.Set(string(common.CurrentUser), user)
+}
+
+func SetTokenIdToGinContext(c *gin.Context, tokenId string) {
+	c.Set(string(common.TokenId), tokenId)
+}
+
+func GetTokenIdFromGinContext(c *gin.Context) (string, error) {
+	tokenId, ok := c.Get(string(common.TokenId))
+	if !ok {
+		return "", fmt.Errorf("could not get token id")
+	}
+
+	return tokenId.(string), nil
+}

@@ -14,6 +14,8 @@ services:
       - postgresql
       - redis
       - jaeger
+    networks:
+      - app-network
   
   queue:
     build:
@@ -25,6 +27,8 @@ services:
       - postgresql
       - redis
       - jaeger
+    networks:
+      - app-network
 
   asynqmon:
     image: hibiken/asynqmon:0.7
@@ -33,6 +37,8 @@ services:
       REDIS_ADDR: redis:6379
     ports:
       - 8090:8080
+    networks:
+      - app-network
 
   postgresql:
     image: postgres:17.4-alpine
@@ -44,12 +50,17 @@ services:
       POSTGRES_DB: ${DB_NAME:-mydb}
     volumes:
       - "postgres_data:/var/lib/postgresql/data"
+    networks:
+      - app-network
+      
   redis:
     image: redis:7-alpine
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
       - "redis-data:/data"
+    networks:
+      - app-network
 
   jaeger:
     image: jaegertracing/all-in-one:1.37
@@ -57,8 +68,10 @@ services:
       - COLLECTOR_ZIPKIN_HTTP_PORT=9411
       - COLLECTOR_OTLP_ENABLED=true
     ports:
-      - "16686:16686"
-      - "4317:4317"
+      - 16686:16686
+      - 4317:4317
+    networks:
+      - app-network
   
   mailpit:
     image: axllent/mailpit
@@ -70,8 +83,10 @@ services:
       - MP_DATABASE=/data/mailpit.db
       - TZ=Europe/London
     ports:
-      - 1025:1025
+      # - 1026:1025
       - 8025:8025
+    networks:
+      - app-network
 
   pgadmin:
     image: dpage/pgadmin4:latest # Use the official pgAdmin image
@@ -85,9 +100,15 @@ services:
       - pgadmin_data:/var/lib/pgadmin # Persist pgAdmin configuration
     depends_on:
       - postgresql # Ensure postgres starts first
+    networks:
+      - app-network
 
 volumes:
   postgres_data:
   redis-data:
   mailpit-data:
   pgadmin_data:
+
+networks:
+  app-network:
+    driver: bridge

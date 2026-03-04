@@ -6,7 +6,7 @@ type Route interface {
 	Setup()
 }
 
-func ProvideAsRoute(f Route) fx.Option {
+func ProvideAsRoute(f any) fx.Option {
 	return fx.Provide(
 		fx.Annotate(
 			f,

@@ -1,7 +1,12 @@
 package services
 
-import "go.uber.org/fx"
+import (
+	userserivce "base-go/internal/pkg/services/user"
+
+	"go.uber.org/fx"
+)
 
 var Module = fx.Module(
 	"services",
+	userserivce.Module,
 )
